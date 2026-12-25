@@ -68,7 +68,7 @@ const T = {
   lamp: ['ランプ', 'light', 'rbgyp', {}],
   chochin: ['ちょうちん', 'light', 'rwy', { round: null, fix: null }],
   bulb: ['でんきゅう', 'light', 'yw', { round: null }],
-  torch: ['かいちゅうでんとう', 'light', 'rbgy', { dir: null }],
+  torch: ['ライト', 'light', 'rbgy', { dir: null }],
   car: ['くるま', 'ride', ANY, { dir: 1 }],
   boat: ['ふね', 'ride', ANY, { dir: 1 }],
   rocket: ['ロケット', 'ride', 'rwby', { fly: 1 }],

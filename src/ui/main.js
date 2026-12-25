@@ -38,7 +38,7 @@ let candle = []; // 炎の高さ（動き）
 const T = () => performance.now();
 const wait = (ms) => new Promise((r) => { const t0 = T(); const go = () => (T() - t0 >= ms / fast ? r() : setTimeout(go, 16)); go(); });
 const big = (n) => (n < 1e6 ? num(n) : man(n));
-const pt = (n) => (S.lay.tall ? big(n) : num(n)); // 縦長の画面は、点の場所がせまい
+const pt = (n) => (S.lay.tall || (S.lay.W < 1100 && n >= 1e7) ? big(n) : num(n)); // 縦長や幅のせまい画面は、点の場所がせまい
 const persist = () => { save(s); saveRecords(rec); };
 
 // ---- 答えあわせで光らせる物（左の絵）。子ごとに色を変える ----
@@ -72,15 +72,18 @@ function drawTray() {
   const { run } = s; const slots = $('#slots'); const small = document.body.hasAttribute('data-small');
   if (screen === 'end') { slots.innerHTML = '<button class="again" data-act="again">もういちど よむ</button>'; mainButton('ほんだなへ', '本を えらぶ', 'next'); drawScore(); return; }
   const page = G.pageNow(s); const l = G.leftOf(s); const total = page.fakes.length;
-  const avail = S.lay.tall ? S.lay.W - 20 : (S.lay.W - (small ? 236 : 316)) / 2 - (small ? 20 : 44);
-  const size = Math.floor(Math.max(14, Math.min(small ? 27 : 42, (avail - l.length * (small ? 18 : 34)) / (total + l.length * 1.15) - (small ? 2.4 : 4.4))));
+  const wide = document.body.hasAttribute('data-big'); const avail = S.lay.tall ? S.lay.W - 20 : (S.lay.W - (small ? 236 : wide ? 430 : 316)) / 2 - (small ? 20 : 44);
+  // 入りきらない時は、丸を2段にする
+  const tw = small ? 25 : 34; const gap = small ? 2 : 4; const top = small ? 27 : wide ? 60 : 42; const bar = S.lay.tall ? 36 : small ? 44 : wide ? 100 : 74;
+  const fit = (rows) => { const cols = l.reduce((x, t) => x + Math.ceil(t.all / rows), 0); return Math.floor(Math.min(top, bar / rows - (small ? 3 : 6), (avail - l.length * (tw + (small ? 17 : 34))) / cols - gap, (avail - l.length * (small ? 19 : 38)) / (cols + l.length * 1.24) - gap)); };
+  const rows = fit(1) >= Math.min(fit(2), small ? 18 : 24) ? 1 : 2; const size = Math.max(12, fit(rows)); slots.style.setProperty('--rows', rows);
   slots.style.setProperty('--slot', `${size}px`);
   slots.replaceChildren(...l.map((t) => {
     const el = document.createElement('div'); el.className = 'team'; el.dataset.act = `team:${t.id}`; el.dataset.who = t.id;
     const known = G.isKnown(s, t.id); el.title = t.veil ? 'しっぽを かくしている' : known ? CRITTERS[t.id].name : 'だれの しっぽ？'; if (t.veil) el.dataset.act = 'team:';
     const tail = S.tailSprite(t.id, Math.max(size, small ? 20 : 28) * S.lay.dpr); const c = document.createElement('canvas'); c.width = tail.width; c.height = tail.height; c.style.width = `${tail.width / S.lay.dpr}px`; c.getContext('2d').drawImage(tail, 0, 0); const h = document.createElement('i'); h.className = 'tail'; if (t.veil && !run.pg.over) { h.classList.add('veil'); h.textContent = '？'; } else h.append(c); el.append(h);
-    const mine = page.fakes.filter((f) => f.who === t.id); const got = mine.filter((f) => view.found.includes(f.i)); const rest = mine.filter((f) => !view.found.includes(f.i)).sort((a, b) => (b.vis ? 1 : 0) - (a.vis ? 1 : 0));
-    for (const f of [...got, ...rest]) { const q = document.createElement('i'); q.className = `slot${f.vis ? '' : ' deep'}${view.found.includes(f.i) ? ' got' : ''}`; if (view.found.includes(f.i)) q.append(face(t.id, size)); el.append(q); }
+    const dots = document.createElement('div'); dots.className = 'dots'; el.append(dots); const mine = page.fakes.filter((f) => f.who === t.id); const got = mine.filter((f) => view.found.includes(f.i)); const rest = mine.filter((f) => !view.found.includes(f.i)).sort((a, b) => (b.vis ? 1 : 0) - (a.vis ? 1 : 0));
+    for (const f of [...got, ...rest]) { const q = document.createElement('i'); q.className = `slot${f.vis ? '' : ' deep'}${view.found.includes(f.i) ? ' got' : ''}`; if (view.found.includes(f.i)) q.append(face(t.id, size)); dots.append(q); }
     return el;
   }));
   const n = run.pg.circles.length; const rest = l.reduce((a, x) => a + x.seen + x.hidden, 0);
@@ -98,14 +101,14 @@ function countTo(to, ms = 500) { const from = shownScore; const t0 = T(); const 
 
 function drawSide() {
   const c = $('#candles'); const { W, tall, dpr } = S.lay; const { run } = s; const max = G.bookOf(run.book).endless ? G.ENDLESS_CANDLES : G.CANDLES;
-  const h = tall ? 34 : Math.min(118, (S.lay.H - 200) / max); const w = h / 2; const cw = tall ? w * max : w + 16; const ch = tall ? h : h * max;
+  const big = document.body.hasAttribute('data-big'); const h = tall ? 34 : Math.min(big ? 180 : 118, (S.lay.H - 200) / max, (S.lay.side - 14) * 2); const w = h / 2; const cw = tall ? w * max : w + 12; const ch = tall ? h : h * max;
   if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = `${cw}px`; c.style.height = `${ch}px`; }
   while (candle.length < max) candle.push(1); candle.length = max;
   drawSide.o = { c, h, w, max, tall, W };
 }
 function flames(dt) {
   const o = drawSide.o; if (!o || screen === 'shelf') return; const g = o.c.getContext('2d'); const k = (o.h / 120) * S.lay.dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, o.c.width, o.c.height);
-  for (let i = 0; i < o.max; i++) { const on = i < s.run.candles; candle[i] += ((on ? 1 : 0) - candle[i]) * Math.min(1, dt / 160); g.setTransform(k, 0, 0, k, o.tall ? i * o.w * S.lay.dpr : 8 * S.lay.dpr, o.tall ? 0 : i * o.h * S.lay.dpr); drawCandle(g, candle[i], T() / 1000, i, i * 0.35); }
+  for (let i = 0; i < o.max; i++) { const on = i < s.run.candles; candle[i] += ((on ? 1 : 0) - candle[i]) * Math.min(1, dt / 160); g.setTransform(k, 0, 0, k, o.tall ? i * o.w * S.lay.dpr : 6 * S.lay.dpr, o.tall ? 0 : i * o.h * S.lay.dpr); drawCandle(g, candle[i], T() / 1000, i, i * 0.35); }
 }
 
 // ---- 答えあわせの紙（右のページの下半分） ----
@@ -191,7 +194,7 @@ function main() {
   if (T() < guard) return;
   if (screen === 'end') shut(); else if (s.run.pg.over) doTurn(); else doGrab();
 }
-function hint() { if (busy || s.run.pg.over || s.run.pg.hint) { if (s.run.pg.hint) nudge(); return; } s = G.hint(s); said = ''; note('盤', 'ヒント'); addCount(rec, 'hint'); play('hint'); persist(); render(); }
+function hint() { if (screen !== 'read') return; if (busy || s.run.pg.over || s.run.pg.hint) { if (s.run.pg.hint) nudge(); return; } s = G.hint(s); said = ''; note('盤', 'ヒント'); addCount(rec, 'hint'); play('hint'); persist(); render(); }
 
 function pickBook(id, el) {
   if (!G.isOpen(s, id)) { play('no'); return; }
@@ -237,7 +240,7 @@ document.addEventListener('click', (e) => {
   if (a === 'again') return again();
   if (a === 'shut') return shut();
   if (a === 'hint') return hint();
-  if (a === 'names') { if (el.getAttribute('aria-disabled') === 'true') return play('no'); names = !names; play('ok'); return render(); }
+  if (a === 'names') { if (screen !== 'read') return; if (el.getAttribute('aria-disabled') === 'true') return play('no'); names = !names; play('ok'); return render(); }
   if (busy) { fast = 4; return; }
   if (a === 'tails') { play('turn'); openTails(s, rec); } else if (a.startsWith('team:')) { play('turn'); openTails(s, rec, a.slice(5)); } else if (a === 'help') { play('turn'); openGlossary(); } else if (a === 'settings') { play('ok'); openSettings(); }
 });
@@ -310,6 +313,7 @@ after?.();
 if (!TEST) startPlaylog();
 window.__scenes = Object.entries(SCENES).map(([name, v]) => ({ name, note: v.note }));
 if (TEST) window.__game = { get s() { return s; }, get page() { return s.run ? G.pageNow(s) : null; }, get busy() { return busy; }, spot: (i, n = 1) => S.screenSpot(i, n), set(t) { s = t; render(); } };
+if (TEST) window.__hover = () => G.pageNow(s).things[S.getHover()?.i] ?? {};
 window.__ready = true;
 
 let saveIn = 5000; let bgmIn = 0;

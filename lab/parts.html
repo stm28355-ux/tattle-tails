@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><body><script type="module">
+// 「足りない所」の大きさを、物ごとに測る（100×100 の中の画素）
+import { KINDS } from '../src/core/things.js'; import { drawThing } from '../src/gfx/things.js';
+const pix = (t) => { const c = document.createElement('canvas'); c.width = c.height = 124; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#e8e0d0'; g.fillRect(0, 0, 124, 124); g.translate(12, 12); drawThing(g, t); return g.getImageData(0, 0, 124, 124).data; };
+window.__out = Object.entries(KINDS).map(([kind, k]) => [kind, Math.min(...k.colors.map((color) => { const a = pix({ kind, color, pat: 'n', face: 'R' }); const b = pix({ kind, color, pat: 'n', face: 'R', part: 1 }); let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n; }))]).sort((a, b) => a[1] - b[1]).slice(0, 34).map((x) => x.join(':')).join(' ');
+window.__ready = true;
+</script></body></html>

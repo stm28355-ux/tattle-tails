@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><body>
+<script type="module">
+// 見える ちがいの大きさ：左右の絵の画素の差。見えない子・ばけていない物は 0 のはず。?k=0.55（スマホの倍率）
+import * as G from '../src/core/game.js';
+import { mix } from '../src/core/rng.js';
+import { BOX, ART_W, ART_H } from '../src/core/scenes.js';
+import { rightThings } from '../src/core/page.js';
+import { paintPage, spot } from '../src/gfx/page.js';
+import { CRITTER_IDS } from '../src/core/habits.js';
+const q = new URLSearchParams(location.search); const k = Number(q.get('k') ?? 0.55); const book = Number(q.get('book') ?? 0); const by = {}; const low = []; let leak = 0; let pages = 0;
+const pix = (scene, th) => { const c = document.createElement('canvas'); c.width = Math.round(ART_W * k); c.height = Math.round(ART_H * k); const g = c.getContext('2d', { willReadFrequently: true }); paintPage(g, scene, th, k); return g.getImageData(0, 0, c.width, c.height); };
+for (const b of book ? [book] : [1, 2, 3, 4, 5, 6]) for (let s = 0; s < 5; s++) {
+  let save = { ...G.newSave(s), tails: b > 1 || s ? Object.fromEntries(CRITTER_IDS.slice(0, 20).map((x) => [x, 1])) : {} }; save = G.openBook(save, b, mix(s, b, 9));
+  for (let at = 0; at < 6; at++) {
+    const run = { ...save.run, at }; run.spec = G.specFor({ ...save, run }, run); const page = G.pageOf(run.spec); pages++; const A = pix(page.scene, page.things); const B = pix(page.scene, rightThings(page));
+    const D = new Uint8Array(A.width * A.height); for (let i = 0; i < D.length; i++) { const d = Math.abs(A.data[i * 4] - B.data[i * 4]) + Math.abs(A.data[i * 4 + 1] - B.data[i * 4 + 1]) + Math.abs(A.data[i * 4 + 2] - B.data[i * 4 + 2]); D[i] = d > 60 ? 1 : 0; }
+    const owner = new Map();
+    page.things.forEach((t, i) => { const p = spot(page.scene, t); owner.set(i, [p.x, p.hang ? p.beam + 20 + BOX / 2 : p.cy, 0]); });
+    for (let y = 0; y < A.height; y++) for (let x = 0; x < A.width; x++) if (D[y * A.width + x]) { let best = 0; let bd = 1e9; for (const f of page.fakes) { if (!f.vis || f.tell === 'tail') continue; const o = owner.get(f.i); const d = Math.hypot(x / k - o[0], y / k - o[1]); if (d < bd) { bd = d; best = f.i; } } if (bd > 80) leak++; else owner.get(best)[2]++; }
+    for (const f of page.fakes) if (f.vis && f.tell !== 'tail') { const n = owner.get(f.i)[2] / (k * k); (by[f.tell] ??= []).push(n); if (n < 260) low.push(`${page.things[f.i].kind}:${f.tell}:${page.things[f.i].color}${page.things[f.i].pat}:${Math.round(n)}`); }
+  }
+}
+window.__out = { pages, leak, low: [...new Set(low)], by: Object.fromEntries(Object.entries(by).map(([t, l]) => { l.sort((a, b) => a - b); return [t, `${l.length}こ 最小${Math.round(l[0])} 真ん中${Math.round(l[l.length >> 1])}`]; })) };
+window.__ready = true;
+</script></body></html>

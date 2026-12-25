@@ -32,9 +32,9 @@ export function layout() {
   const root = document.documentElement.style;
   let k;
   if (tall) k = Math.min((W - 10) / ART_W, (H - 46 - 58 - 108 - 14) / (ART_H * 2 + 6));
-  else { const bar = H < 480 ? 50 : 84; const side = W >= 1100 ? 80 : W < 900 ? 54 : 62; k = Math.min((W - side * 2) / (PAGE.W * 2), (H - bar - 14) / PAGE.H); root.setProperty('--bar', `${bar}px`); root.setProperty('--side', `${side}px`); }
+  else { const large = H >= 900 && W >= 1500; const bar = H < 480 ? 50 : large ? 118 : 84; const side = large ? 112 : W >= 1100 ? 80 : W < 900 ? 54 : 62; lay.side = side; k = Math.min((W - side * 2) / (PAGE.W * 2), (H - bar - 14) / PAGE.H); root.setProperty('--bar', `${bar}px`); root.setProperty('--side', `${side}px`); }
   Object.assign(lay, { k, tall, dpr, W, H });
-  document.body.dataset.shape = tall ? 'tall' : 'wide'; document.body.toggleAttribute('data-small', H < 480 || W < 480);
+  document.body.dataset.shape = tall ? 'tall' : 'wide'; document.body.toggleAttribute('data-small', H < 480 || W < 480); document.body.toggleAttribute('data-big', !tall && H >= 900 && W >= 1500);
   root.setProperty('--k', k.toFixed(4));
   for (const c of cv) { c.width = Math.round(ART_W * k * dpr); c.height = Math.round(ART_H * k * dpr); c.style.width = `${ART_W * k}px`; c.style.height = `${ART_H * k}px`; }
   fx.width = W * dpr; fx.height = H * dpr; fx.style.width = `${W}px`; fx.style.height = `${H}px`;

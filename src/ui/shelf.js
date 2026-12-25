@@ -12,33 +12,33 @@ const ROT = [-2.4, 1.6, -1.2, 2.2, 1.4, -1.8, 2, -2];
 let pets = [];
 
 export function drawShelf(s) {
-  const { W, H, tall } = lay; const cols = tall ? (W < 520 ? 2 : 3) : 4; const rows = Math.ceil(8 / cols); const small = document.body.hasAttribute('data-small'); const cap = small ? 32 : 40;
+  const { W, H, tall } = lay; const cols = tall ? (W < 520 ? 2 : 3) : 4; const rows = Math.ceil(8 / cols); const small = document.body.hasAttribute('data-small'); const big = document.body.hasAttribute('data-big'); const cap = small ? 36 : big ? 68 : 48;
   const lk = Math.min((W - 24) / LOGO[0], (H * (tall ? 0.12 : 0.21)) / LOGO[1], 1.15); const top = LOGO[1] * lk + (tall ? 60 : 20);
   const ch = Math.min((H - top - 14) / rows - cap - 12, ((W - (tall ? 40 : 260 * Math.min(1, W / 1366))) / cols - 40) * (COVER[1] / COVER[0]), 330); const k = ch / COVER[1]; const cw = COVER[0] * k;
   const logo = $('#logo'); const made = canvas(...LOGO, lk, drawLogo); logo.width = made.width; logo.height = made.height; logo.style.cssText = made.style.cssText; logo.getContext('2d').drawImage(made, 0, 0);
-  const box = $('#books'); box.style.setProperty('--cols', cols); box.style.setProperty('--cw', `${cw}px`); box.style.setProperty('--colw', `${Math.min((W - (tall ? 10 : W < 900 ? 116 : 160)) / cols, cw + (small ? 60 : 88))}px`);
+  const box = $('#books'); box.style.setProperty('--cols', cols); box.style.setProperty('--cw', `${cw}px`); box.style.setProperty('--colw', `${Math.min((W - (tall ? 10 : W < 900 ? 116 : 160)) / cols, cw + (small ? 60 : big ? 130 : 88))}px`);
   const reading = s.run && !s.run.done ? s.run.book : null;
   // つぎに読む本：よみかけ → まだ しっぽが のこっている、いちばん前の本 → おわりのない本
   const next = reading ?? (G.BOOKS.find((b) => !b.endless && G.isOpen(s, b.id) && G.crittersOf(b.id).some((id) => !G.isKnown(s, id))) ?? G.BOOKS[6]).id;
   box.replaceChildren(...G.BOOKS.map((b, i) => {
     const open = G.isOpen(s, b.id); const el = document.createElement('button'); el.className = 'book'; el.dataset.act = `book:${b.id}`; el.style.setProperty('--rot', `${ROT[i]}deg`); el.setAttribute('aria-label', b.name); if (!open) el.setAttribute('aria-disabled', 'true');
     const cover = canvas(...COVER, k, (g) => drawCover(g, b.id, b.name, { locked: !open, k: k * lay.dpr })); cover.className = 'cover'; el.append(cover);
-    const rec = s.books[b.id]; const rib = rec && G.ribbonOf(rec.ones); if (rib) { const r = canvas(30, 70, k * 0.95, (g) => drawRibbon(g, rib.id)); r.className = 'rib'; el.append(r); }
+    const rec = s.books[b.id]; const rib = rec && G.ribbonOf(rec.ones); if (rib) { const r = canvas(30, 70, k * 0.95, (g) => drawRibbon(g, rib.id)); r.className = 'rib'; r.style.top = `${(COVER[1] - 44) * k}px`; el.append(r); }
     const c = document.createElement('div'); c.className = 'cap';
-    if (!open) c.innerHTML = `<span>しっぽ あと ${b.need - G.tailCount(s)}本で ひらく</span>`;
+    if (!open) c.innerHTML = `<span>しっぽ あと${b.need - G.tailCount(s)}本</span>`;
     else {
       const row = document.createElement('div'); row.className = 'row';
-      if (b.endless) row.innerHTML = `<span>${rec?.far ? `いちばん ${rec.far}まい` : 'どこまで 読める？'}</span>`; else for (const id of G.crittersOf(b.id)) { const t = tailSprite(id, (small ? 17 : 21) * lay.dpr, !G.isKnown(s, id)); const q = document.createElement('canvas'); q.width = t.width; q.height = t.height; q.style.width = `${t.width / lay.dpr}px`; q.getContext('2d').drawImage(t, 0, 0); row.append(q); }
-      c.append(row); if (rec) { const p = document.createElement('span'); p.textContent = `${num(rec.best)}点`; c.append(p); } else if (b.id !== 1 && reading !== b.id) { const f = document.createElement('span'); f.className = 'flag cool'; f.textContent = 'まだ 読んでいない'; el.append(f); }
+      if (b.endless) row.innerHTML = `<span>${rec?.far ? `いちばん ${rec.far}まい` : 'どこまで 読める？'}</span>`; else for (const id of G.crittersOf(b.id)) { const t = tailSprite(id, (small ? 17 : big ? 28 : 21) * lay.dpr, !G.isKnown(s, id)); const q = document.createElement('canvas'); q.width = t.width; q.height = t.height; q.style.width = `${t.width / lay.dpr}px`; q.getContext('2d').drawImage(t, 0, 0); row.append(q); }
+      c.append(row); if (rec) { const p = document.createElement('span'); p.textContent = `${num(rec.best)}点`; c.append(p); } else if (b.id !== 1 && reading !== b.id) { const f = document.createElement('span'); f.className = 'flag cool'; f.textContent = 'はじめて'; el.append(f); }
     }
     el.append(c);
-    if (reading === b.id) { const f = document.createElement('span'); f.className = 'flag'; f.textContent = b.endless ? `つづき ${s.run.at + 1}まいめ` : `つづき ${s.run.at + 1}/${G.PAGES}`; el.append(f); } else if (b.id === next && !Object.keys(s.books).length) { const f = document.createElement('span'); f.className = 'flag'; f.textContent = 'この本から 読もう'; el.append(f); }
-    if (b.id === next) { const ring = canvas(COVER[0] + 60, COVER[1] + 60, k, (g) => { g.translate(130, 148); g.scale(1, 1.16); drawRing(g, 118, 0.5, 1, 7); }); ring.className = 'here'; ring.style.left = `${-30 * k + 7}px`; ring.style.top = `${-30 * k}px`; el.append(ring); }
+    if (reading === b.id) { const f = document.createElement('span'); f.className = 'flag'; f.textContent = b.endless ? `つづき ${s.run.at + 1}` : `つづき ${s.run.at + 1}/${G.PAGES}`; el.append(f); } else if (b.id === next && !Object.keys(s.books).length) { const f = document.createElement('span'); f.className = 'flag'; f.textContent = 'ここから'; el.append(f); }
+    if (b.id === next) { const ring = canvas(COVER[0] + 60, COVER[1] + 60, k, (g) => { g.translate(130, 148); g.scale(1, 1.16); drawRing(g, 118, 0.5, 1, 7); }); ring.className = 'here'; ring.style.top = `${-30 * k}px`; el.append(ring); }
     return el;
-  }), notebook(s, k, small));
+  }), notebook(s, k, small, big));
   requestAnimationFrame(() => placePets(s));
 }
-function notebook(s, k, small) {
+function notebook(s, k, small, big) {
   const el = document.createElement('button'); el.className = 'book'; el.dataset.act = 'tails'; el.style.setProperty('--rot', `${ROT[7]}deg`); el.setAttribute('aria-label', 'しっぽ帖');
   const n = G.tailCount(s);
   const c = canvas(...COVER, k, (g) => {
@@ -47,7 +47,7 @@ function notebook(s, k, small) {
     g.fillStyle = '#3d2a33'; g.textAlign = 'center'; g.font = font(26); g.fillText('しっぽ帖', 106, 52);
     const show = CRITTER_IDS; show.forEach((id, i) => { const t = tailSprite(id, 30 * k * lay.dpr, !G.isKnown(s, id)); g.drawImage(t, 42 + (i % 4) * 33, 62 + Math.floor(i / 4) * 24.6, 30, 30); });
   });
-  c.className = 'cover'; el.append(c); const p = document.createElement('div'); p.className = 'cap'; p.innerHTML = `<span style="font-size:${small ? 14 : 18}px">しっぽ ${n} / ${CRITTER_IDS.length}</span>`; el.append(p); return el;
+  c.className = 'cover'; el.append(c); const p = document.createElement('div'); p.className = 'cap'; p.innerHTML = `<span style="font-size:${small ? 14 : big ? 26 : 18}px">しっぽ ${n} / ${CRITTER_IDS.length}</span>`; el.append(p); return el;
 }
 
 // ねている子たち：本・題名・しおりに重ならない所をさがして置く
@@ -55,7 +55,7 @@ function placePets(s) {
   const c = $('#pets'); const { W, H, dpr } = lay; c.width = W * dpr; c.height = H * dpr; c.style.width = `${W}px`; c.style.height = `${H}px`; pets = [];
   const ids = CRITTER_IDS.filter((id) => G.isKnown(s, id)); if (!ids.length) return;
   const rects = [...document.querySelectorAll('.book, #logo, #tabs')].map((e) => e.getBoundingClientRect()).filter((r) => r.width); const d = dice(41);
-  for (const size of [88, 74, 62, 52, 44, 36]) {
+  for (const size of document.body.hasAttribute('data-big') ? [128, 112, 96, 84, 70] : [88, 74, 62, 52, 44, 36]) {
     pets = []; const spots = [];
     for (let y = size * 0.62; y < H - size * 0.5; y += size * 0.5) for (let x = size * 0.6; x < W - size * 0.5; x += size * 0.5) spots.push([x + (d.r() - 0.5) * 6, y + (d.r() - 0.5) * 6]);
     for (const [x, y] of d.shuffle(spots)) {

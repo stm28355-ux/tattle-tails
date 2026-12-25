@@ -27,14 +27,14 @@ function plan(save, who, d, tried) {
     const sure = [...new Set([...vis, ...got])];
     if (sure.length >= need) continue;
     let set = null;
-    const free = (i) => !pg.wrong.includes(i) && !sure.includes(i);
+    const other = pg.found.filter((i) => !got.includes(i)); const free = (i) => !pg.wrong.includes(i) && !sure.includes(i) && !other.includes(i);
     if (o.know && isTold(save, t.id) && !t.pool) set = match(CRITTERS[t.id].rule, page).flatMap((v, i) => (v ? [i] : []));
     else if (o.guess === 'near') {
       // 見える物と、色か種類が同じ物をいくつか足す
       const like = page.things.map((x, i) => [i, sure.filter((j) => page.things[j].color === x.color).length + d.r()]).filter(([i]) => free(i)).sort((a, b) => b[1] - a[1]).map(([i]) => i);
       set = [...sure, ...like.slice(0, need - sure.length)];
     } else {
-      const ok = HYPOTHESES.filter((h) => { const m = match(h, page); return sure.every((i) => m[i] !== false) && !pg.wrong.some((i) => m[i]) && m.filter((v) => v).length === need; });
+      const ok = HYPOTHESES.filter((h) => { const m = match(h, page); return sure.every((i) => m[i] !== false) && !pg.wrong.some((i) => m[i]) && !other.some((i) => m[i]) && m.filter((v) => v).length === need; });
       const pool = t.pool && o.know ? ok.filter((h) => Object.values(CRITTERS).some((c) => c.rule.k === h.k && c.rule.c === h.c) || h.k === 'row') : ok;
       const best = pool.sort((a, b) => a.level - b.level || IDEA[b.k] - IDEA[a.k])[0];
       const key = `${t.id}:${best?.k}:${best?.c}`;

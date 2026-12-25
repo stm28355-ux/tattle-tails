@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { VERSION } from '../src/version.js';
 import { PLAYERS, playBook } from '../src/core/bot.js';
 import { newSave } from '../src/core/game.js';
+import { CRITTER_IDS } from '../src/core/habits.js';
 
 export const WHO = ['まっすぐな人', '全部盛りの人', '1種類だけの人', '押すだけの人', 'やり直す人', '手がかりだけの人', 'はじめての人'];
 
@@ -16,7 +17,8 @@ export function empty(plan) {
 }
 
 test('どの人のボットも、止まらずに回る', () => {
-  for (const who of Object.keys(PLAYERS)) assert.equal(playBook(newSave(1), 1, who).pages.length, 6, who);
+  const all = { ...newSave(1), tails: Object.fromEntries(CRITTER_IDS.map((x) => [x, 1])) };
+  for (const who of Object.keys(PLAYERS)) for (const [save, book] of [[newSave(1), 1], [all, 3], [all, 5]]) for (const seed of [1, 5]) assert.equal(playBook(save, book, who, seed).pages.length, 6, `${who} 本${book}`);
 });
 
 test('まとめて つかむ人は、1ぴきずつの人より ずっと点が高い（芯がきいている）', () => {

@@ -15,23 +15,22 @@ const SCALE = [0, 2, 4, 7, 9]; const step = (n) => 523.25 * 2 ** ((SCALE[n % 5] 
 
 setSounds({
   ok: () => wood(620, 0, 0.22),
-  ring: () => { hiss(0, 0.09, { f: 3600, vol: 0.32, to: 2600 }); hiss(0.08, 0.12, { f: 2800, vol: 0.36, to: 4200 }); },
-  erase: () => hiss(0, 0.13, { f: 1500, vol: 0.3, to: 900 }),
+  ring: () => { hiss(0, 0.09, { f: 3600, vol: 0.7, to: 2600 }); hiss(0.08, 0.12, { f: 2800, vol: 0.8, to: 4200 }); },
+  erase: () => hiss(0, 0.13, { f: 1500, vol: 0.85, to: 900 }),
   no: () => wood(240, 0, 0.2),
   reach: () => { wood(330, 0, 0.35); hiss(0.02, 0.2, { f: 700, vol: 0.2, to: 2200 }); },
   got: (n) => { tone(300 + n * 26, 0, 0.12, { type: 'sine', vol: 0.4, slide: 2.4 }); box(step(Math.min(n, 13)), 0.05, 0.42, 0.9); },
   deep: (n) => { tone(300 + n * 26, 0, 0.12, { type: 'sine', vol: 0.4, slide: 2.4 }); box(step(Math.min(n, 13)), 0.05, 0.42, 1.1); box(step(Math.min(n, 13) + 3), 0.13, 0.28, 1); box(step(Math.min(n, 13) + 5), 0.2, 0.2, 1); },
   miss: () => { wood(180, 0, 0.5); tone(150, 0.05, 0.3, { type: 'sine', vol: 0.5, slide: 0.55 }); hiss(0.28, 0.5, { f: 900, vol: 0.26, to: 260, q: 0.5 }); },
-  turn: () => { hiss(0, 0.24, { f: 1200, vol: 0.34, to: 5200, q: 0.6 }); hiss(0.26, 0.3, { f: 4200, vol: 0.26, to: 900, q: 0.6 }); },
+  turn: () => { hiss(0, 0.24, { f: 1200, vol: 0.6, to: 5200, q: 0.6 }); hiss(0.26, 0.3, { f: 4200, vol: 0.5, to: 900, q: 0.6 }); },
   open: () => { wood(280, 0, 0.35); hiss(0.05, 0.3, { f: 1200, vol: 0.28, to: 4000, q: 0.6 }); [0, 2, 4].forEach((n, i) => box(step(n), 0.25 + i * 0.1, 0.26, 1.1)); },
   one: () => { wood(200, 0, 0.55); [0, 2, 3, 5, 7, 8, 10].forEach((n, i) => box(step(n), 0.1 + i * 0.07, 0.36, 1.5)); [0, 2, 3].forEach((n) => box(step(n + 5), 0.68, 0.24, 2)); },
   all: () => [4, 3, 5].forEach((n, i) => box(step(n), i * 0.14, 0.32, 1.2)),
   lost: () => [3, 2, 1, 0].forEach((n, i) => box(step(n) / 2, i * 0.2, 0.3, 1)),
   end: () => [[2, 0], [3, 0.22], [5, 0.44], [4, 0.8], [2, 1.02], [3, 1.24], [0, 1.6]].forEach(([n, t]) => { box(step(n), t, 0.34, 1.6); if (t === 1.6) { box(step(0) / 2, t, 0.3, 2.2); box(step(2), t, 0.22, 2); } }),
-  rustle: () => { hiss(0, 0.08, { f: 2200, vol: 0.3, to: 1400 }); hiss(0.12, 0.1, { f: 2600, vol: 0.3, to: 1600 }); },
+  rustle: () => { hiss(0, 0.08, { f: 2200, vol: 0.85, to: 1400 }); hiss(0.12, 0.1, { f: 2600, vol: 0.85, to: 1600 }); },
   hint: () => [7, 5].forEach((n, i) => box(step(n), i * 0.12, 0.26, 0.9)),
   pet: (n) => { tone(420 + n * 30, 0, 0.14, { type: 'triangle', vol: 0.3, slide: 1.7 }); },
-  tick: (n) => tone(900 + n * 40, 0, 0.03, { type: 'sine', vol: 0.12 }),
 });
 
 // 子守歌：3拍子。数は音の高さ（ソを 0 とした半音）、null は休み。1節 8小節
