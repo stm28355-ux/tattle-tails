@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#f6ecd6"><canvas id="c"></canvas>
+<script type="module">
+import { CRITTERS } from '../src/core/habits.js';
+import { drawCritter, drawTail } from '../src/gfx/critters.js';
+const q = new URLSearchParams(location.search); const from = Number(q.get('from') ?? 0); const n = Number(q.get('n') ?? 13); const s = Number(q.get('s') ?? 1);
+const ids = [...Object.keys(CRITTERS), 'traveler'].slice(from, from + n); const S = 210 * s; const cols = Math.floor(innerWidth / S);
+const c = document.getElementById('c'); const g = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+ids.forEach((id, i) => { const x = (i % cols) * S; const y = Math.floor(i / cols) * (S + 70 * s) + 24 * s; g.save(); g.translate(x + 5, y); g.scale(s, s); try { drawCritter(g, id, { blink: q.has('blink') }); g.translate(130, 200); g.scale(0.55, 0.55); drawTail(g, id); } catch (e) { console.error(id, e); } g.restore(); g.fillStyle = '#333'; g.font = '13px sans-serif'; g.fillText(CRITTERS[id]?.name ?? '旅の子', x + 10, y + S + 20 * s); });
+window.__ready = true;
+</script>

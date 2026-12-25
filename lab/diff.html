@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><body style="margin:8px;background:#ddd;font:14px sans-serif">
+<div id="o" style="width:1230px"></div>
+<script type="module">
+// 左右の見え方と、見える違いの大きさの測り（?book= &at= &seed=）
+import * as G from '../src/core/game.js';
+import { rightThings } from '../src/core/page.js';
+import { paintPage } from '../src/gfx/page.js';
+const q = new URLSearchParams(location.search); const k = Number(q.get('k') ?? 1);
+let s = G.newSave(Number(q.get('seed') ?? 1)); for (const id of ['cow','hamster','chipmunk','cat','tanuki','rabbit','bat','mole']) s.tails[id] = 0;
+s.tails = Object.fromEntries((q.get('known') ?? '').split(',').filter(Boolean).map((x) => [x, 1]));
+const keep = s.tails; s = { ...s, tails: Object.fromEntries(['cow','hamster','chipmunk','cat','tanuki','rabbit','bat','mole','mouse','sheep','peacock','penguin','otter','dog'].map((x) => [x, 1])) };
+let t = G.openBook(s, Number(q.get('book') ?? 1)); t = { ...t, tails: keep };
+t.run.at = Number(q.get('at') ?? 0); t.run.spec = G.specFor(t, t.run);
+const page = G.pageNow(t); const o = document.getElementById('o');
+for (const [n, th] of [['左', page.things], ['右', rightThings(page)]]) { const c = document.createElement('canvas'); c.width = 600 * k; c.height = 510 * k; paintPage(c.getContext('2d'), page.scene, th, k, n === '右' ? Object.fromEntries(page.fakes.filter((f) => f.tell === 'tail').map((f) => [f.i, f.who])) : {}); o.append(c, ' '); }
+const p = document.createElement('p'); p.textContent = page.team.map((t) => `${t.id} n${t.n} v${t.v}`).join(' / ') + '　' + page.fakes.map((f) => `${page.things[f.i].kind}@${page.things[f.i].row},${page.things[f.i].col}:${f.tell ?? '見えない'}`).join('　'); o.append(p);
+window.__ready = true;
+</script></body></html>

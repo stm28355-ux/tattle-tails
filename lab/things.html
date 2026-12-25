@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#f6ecd6;font:12px sans-serif"><canvas id="c"></canvas>
+<script type="module">
+import { KINDS, KIND_IDS } from '../src/core/things.js';
+import { drawThing } from '../src/gfx/things.js';
+const q = new URLSearchParams(location.search); const part = Number(q.get('part') ?? 0); const pat = q.get('pat') ?? 'n';
+const cols = 14; const S = 96; const c = document.getElementById('c'); const g = c.getContext('2d');
+c.width = cols * S; c.height = Math.ceil(KIND_IDS.length / cols) * (S + 14);
+KIND_IDS.forEach((id, i) => { const k = KINDS[id]; const x = (i % cols) * S; const y = Math.floor(i / cols) * (S + 14); g.save(); g.translate(x + 6, y + 4); g.scale(0.84, 0.84); try { drawThing(g, { kind: id, color: k.colors[i % k.colors.length], pat: k.pat ? pat : 'n', face: 'R', part }); } catch (e) { document.title = id + e.message; console.error(id, e); } g.restore(); g.fillStyle = '#333'; g.font = '11px sans-serif'; g.fillText(k.name, x + 8, y + S + 8); });
+window.__ready = true;
+</script>
