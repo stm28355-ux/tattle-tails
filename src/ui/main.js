@@ -38,7 +38,7 @@ let candle = []; // 炎の高さ（動き）
 const T = () => performance.now();
 const wait = (ms) => new Promise((r) => { const t0 = T(); const go = () => (T() - t0 >= ms / fast ? r() : setTimeout(go, 16)); go(); });
 const big = (n) => (n < 1e6 ? num(n) : man(n));
-const pt = (n) => (S.lay.tall || (S.lay.W < 1100 && n >= 1e7) ? big(n) : num(n)); // 縦長や幅のせまい画面は、点の場所がせまい
+const pt = (n) => (S.lay.tall && n >= 1e8 ? `${(Math.floor(n / 1e6) / 100).toFixed(2)}億` : S.lay.tall || (S.lay.W < 1100 && n >= 1e7) ? big(n) : num(n)); // 縦長や幅のせまい画面は、点の場所がせまい
 const persist = () => { save(s); saveRecords(rec); };
 
 // ---- 答えあわせで光らせる物（左の絵）。子ごとに色を変える ----
